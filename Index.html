@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Galaxia de Corazón 💖</title>
+
+<style>
+
+body{
+margin:0;
+overflow:hidden;
+background:black;
+font-family:Arial;
+}
+
+/* PORTADA */
+
+#portada{
+position:absolute;
+width:100%;
+height:100%;
+background:radial-gradient(circle,#2b0012,#000);
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+color:white;
+text-align:center;
+z-index:10;
+}
+
+#portada h1{
+color:#ff6ec7;
+text-shadow:0 0 12px #ff6ec7;
+}
+
+#portada h2{
+margin-top:30px;
+color:#ff2a8a;
+text-shadow:0 0 10px #ff2a8a;
+}
+
+#qrcode{
+background:white;
+padding:20px;
+border-radius:20px;
+position:relative;
+overflow:hidden;
+}
+
+#scan{
+position:absolute;
+width:100%;
+height:4px;
+background:#ff2a8a;
+top:0;
+animation:scan 2s linear infinite;
+display:none;
+}
+
+@keyframes scan{
+0%{top:0}
+100%{top:100%}
+}
+
+button{
+margin-top:20px;
+padding:12px 25px;
+border:none;
+border-radius:20px;
+background:#ff2a8a;
+color:white;
+font-size:16px;
+cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- PORTADA -->
+
+<div id="portada">
+
+<h1>Tengo algo especial para ti<br>mi chiquita preciosa 💖</h1>
+
+<div id="qrcode">
+<div id="scan"></div>
+</div>
+
+<button onclick="scanear()">Da click para scanear</button>
+
+<h2>Feliz Día de la Mujer 🌸</h2>
+
+</div>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128/examples/js/controls/OrbitControls.js"></script>
+
+<script>
+
+/* QR */
+
+const link = window.location.href;
+
+new QRCode(document.getElementById("qrcode"),{
+text:link,
+width:220,
+height:220
+});
+
+function scanear(){
+
+document.getElementById("scan").style.display="block";
+
+setTimeout(()=>{
+document.getElementById("portada").style.display="none";
+},2000);
+
+}
+
+
+/* TU CÓDIGO ORIGINAL (SIN CAMBIOS) */
+
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(
+75,
+window.innerWidth/window.innerHeight,
+0.1,
+1000
+);
+
+camera.position.z = 40;
+
+const renderer = new THREE.WebGLRenderer({
+antialias:true,
+alpha:true
+});
+
+renderer.setSize(window.innerWidth,window.innerHeight);
+renderer.setPixelRatio(window.devicePixelRatio);
+
+document.body.appendChild(renderer.domElement);
+
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+
+
+/* CORAZÓN */
+
+const particles = 100000;
+
+const heartGeometry = new THREE.BufferGeometry();
+const heartPositions = [];
+
+function heartShape(x,y){
+return Math.pow(x*x + y*y - 1,3) - x*x*y*y*y <= 0;
+}
+
+while(heartPositions.length < particles*3){
+
+let x = (Math.random()*2-1)*1.5;
+let y = (Math.random()*2-1)*1.5;
+
+if(heartShape(x,y)){
+
+let z = (Math.random()-0.5)*8;
+
+x += (Math.random()-0.5)*0.08;
+y += (Math.random()-0.5)*0.08;
+
+heartPositions.push(x*10);
+heartPositions.push(y*10);
+heartPositions.push(z);
+
+}
+
+}
+
+heartGeometry.setAttribute(
+'position',
+new THREE.Float32BufferAttribute(heartPositions,3)
+);
+
+const heartMaterial = new THREE.PointsMaterial({
+color:0xff2a8a,
+size:0.12,
+transparent:true,
+opacity:0.65,
+blending:THREE.AdditiveBlending,
+depthWrite:false
+});
+
+const heart = new THREE.Points(heartGeometry,heartMaterial);
+scene.add(heart);
+
+
+
+/* PARTÍCULAS ALREDEDOR */
+
+const auraCount = 3000;
+
+const auraGeometry = new THREE.BufferGeometry();
+const auraPositions = [];
+
+for(let i=0;i<auraCount;i++){
+
+let x = (Math.random()-0.5)*80;
+let y = (Math.random()-0.5)*80;
+let z = (Math.random()-0.5)*80;
+
+auraPositions.push(x,y,z);
+
+}
+
+auraGeometry.setAttribute(
+'position',
+new THREE.Float32BufferAttribute(auraPositions,3)
+);
+
+const auraMaterial = new THREE.PointsMaterial({
+color:0xff6ec7,
+size:0.15,
+transparent:true,
+opacity:0.7
+});
+
+const aura = new THREE.Points(auraGeometry,auraMaterial);
+
+scene.add(aura);
+
+
+
+/* TEXTO CANVAS */
+
+function crearTexto(texto){
+
+const canvas = document.createElement("canvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = 1024;
+canvas.height = 256;
+
+ctx.shadowColor = "#ff6ec7";
+ctx.shadowBlur = 15;
+
+ctx.fillStyle = "#ff2a8a";
+ctx.font = "60px Arial";
+ctx.textAlign = "center";
+
+ctx.fillText(texto, canvas.width/2, 150);
+
+const texture = new THREE.CanvasTexture(canvas);
+
+const material = new THREE.SpriteMaterial({
+map:texture,
+transparent:true
+});
+
+const sprite = new THREE.Sprite(material);
+
+sprite.scale.set(18,5,1);
+
+scene.add(sprite);
+
+return sprite;
+
+}
+
+
+
+/* TEXTO PRINCIPAL ARRIBA */
+
+const titulo = crearTexto("Para la mujer más hermosa del mundo");
+titulo.position.set(0,18,0);
+
+
+
+/* FRASES */
+
+const frases = [
+
+"Eres una mujer maravillosa",
+"Eres una mujer valiente",
+"Eres una mujer hermosa",
+"Eres una mujer dedicada",
+"Eres una mujer fuerte",
+"Eres una mujer llena de luz",
+"Eres una mujer determinada",
+"Eres una mujer llena de amor",
+"Eres una mujer admirable",
+"Eres una mujer de corazón noble",
+"Sobre todo eres una mujer única"
+
+];
+
+const textos = [];
+
+const radio = 20;
+
+frases.forEach((frase,i)=>{
+
+const sprite = crearTexto(frase);
+
+const angulo = (i/frases.length) * Math.PI * 2;
+
+sprite.position.x = Math.cos(angulo) * radio;
+sprite.position.z = Math.sin(angulo) * radio;
+sprite.position.y = (Math.random()-0.5)*4;
+
+textos.push(sprite);
+
+});
+
+
+
+/* ESTRELLAS */
+
+const starCount = 4000;
+
+const starGeometry = new THREE.BufferGeometry();
+const starPositions = [];
+
+for(let i=0;i<starCount;i++){
+
+const x = (Math.random()-0.5)*400;
+const y = (Math.random()-0.5)*400;
+const z = (Math.random()-0.5)*400;
+
+starPositions.push(x,y,z);
+
+}
+
+starGeometry.setAttribute(
+'position',
+new THREE.Float32BufferAttribute(starPositions,3)
+);
+
+const starMaterial = new THREE.PointsMaterial({
+color:0xffffff,
+size:0.7
+});
+
+const stars = new THREE.Points(starGeometry,starMaterial);
+scene.add(stars);
+
+
+
+/* ANIMACIÓN */
+
+function animate(){
+
+requestAnimationFrame(animate);
+
+stars.rotation.y += 0.0005;
+aura.rotation.y += 0.002;
+heart.rotation.y += 0.002;
+
+titulo.lookAt(camera.position);
+
+textos.forEach(t=>{
+t.lookAt(camera.position);
+});
+
+controls.update();
+
+renderer.render(scene,camera);
+
+}
+
+animate();
+
+
+
+window.addEventListener("resize",()=>{
+
+camera.aspect = window.innerWidth/window.innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(window.innerWidth,window.innerHeight);
+
+});
+
+</script>
+
+</body>
+</html>
